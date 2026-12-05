@@ -410,8 +410,11 @@ private slots:
     void mprisPlayPause();
     void mprisNextButton();
     void mprisPreviousButton();
+    void mprisRadioMode(Mpris::LoopStatus);
+    void mprisSeekMode(bool);
     void mprisVolume(double);
     void mprisClose();
+    void displayRadioMode();
 #endif
 
 signals:

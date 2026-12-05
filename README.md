@@ -183,10 +183,12 @@ well as skip to next and skip to previous.
 Mpris-qt5 does not implement playlists, and even if it did, I haven't found a single MPRIS controller that
 handles them.
 
-For this reason I haven't currently implemented my plan of having playlists for presets and skip previous
-and next for stations, and unless matters change, I am unlikely to implement it ever.
+What we do instead is to use the Shuffle button on the controller to switch next and prev button behaviour
+from moving between stations and moving between presets.
 
-For now, you can change the skip track buttons mode of operation between presets and stations.
+The Repeat Button is used to switch between DAB and FM modes.
+
+Lacking playlists, I don't have a good way to switch DAB channels via an MPRIS controller.
 
 ## Debugging
 

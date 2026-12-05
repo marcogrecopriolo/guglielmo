@@ -381,6 +381,8 @@ RadioInterface::RadioInterface(QSettings *Si, QWidget *parent):
 		this, SLOT(changeSkin(QString)));
 
 #ifdef HAVE_MPRIS
+    // Required by the MPRIS2 spec so controllers don't ignore LoopStatus/Shuffle
+    metadata["mpris:trackid"] = QStringLiteral("/org/mpris/MediaPlayer2/Track/1");
     player.setCanControl(true);
     player.setVolume(double(lastVolume) / AUDIO_SCALE);
     player.setCanQuit(true);
@@ -388,7 +390,11 @@ RadioInterface::RadioInterface(QSettings *Si, QWidget *parent):
     player.setCanPause(true);
     player.setCanGoNext(true);
     player.setCanGoPrevious(true);
+    player.setCanGoPrevious(true);
     player.setPlaybackStatus(Mpris::Stopped);
+    player.setShuffle(skipPresetMode);
+    displayRadioMode();
+    player.setMetadata(metadata);
     connect(&player, SIGNAL(volumeRequested(double)), this, SLOT(mprisVolume(double)));
     connect(&player, SIGNAL(quitRequested()), this, SLOT(mprisClose()));
     connect(&player, SIGNAL(playRequested()), this, SLOT(mprisPlayButton()));
@@ -397,7 +403,8 @@ RadioInterface::RadioInterface(QSettings *Si, QWidget *parent):
     connect(&player, SIGNAL(stopRequested()), this, SLOT(mprisPauseButton()));
     connect(&player, SIGNAL(nextRequested()), this, SLOT(mprisNextButton()));
     connect(&player, SIGNAL(previousRequested()), this, SLOT(mprisPreviousButton()));
-    player.setMetadata(metadata);
+    connect(&player, SIGNAL(loopStatusRequested(Mpris::LoopStatus)), this, SLOT(mprisRadioMode(Mpris::LoopStatus)));
+    connect(&player, SIGNAL(shuffleRequested(bool)), this, SLOT(mprisSeekMode(bool)));
 #endif
 
     channel = settings->value(GEN_CHANNEL, GEN_DEF_CHANNEL).toString();
@@ -2025,6 +2032,7 @@ void RadioInterface::startDABService(dabService *s) {
 		setRecording();
 #ifdef HAVE_MPRIS
 		mprisLabelAndText(serviceName.trimmed(), " ");
+		displayRadioMode();
 		player.setPlaybackStatus(Mpris::Playing);
 #endif
 	    } else
@@ -2582,6 +2590,7 @@ void RadioInterface::toFM() {
 #ifdef HAVE_MPRIS
     mprisLabelAndText("FM", QString().asprintf("%3.3f", FMfreq));
     player.setPlaybackStatus(Mpris::Stopped);
+    displayRadioMode();
 #endif
 }
 
@@ -2677,6 +2686,8 @@ void RadioInterface::mprisLabelAndText(QString l, QString t) {
     log(LOG_MPRIS, LOG_MIN, "mpris artist %s title %s", qPrintable(l), qPrintable(t));
     metadata["xesam:artist"] = l;
     metadata["xesam:title"] = t;
+    player.setShuffle(skipPresetMode);
+    displayRadioMode();
     player.setMetadata(metadata);
 }
 
@@ -2724,5 +2735,27 @@ void RadioInterface::mprisPreviousButton() {
 	changePreset(-1);
     else
 	changeStation(-1);
+}
+
+void RadioInterface::mprisRadioMode(Mpris::LoopStatus mode) {
+    log(LOG_MPRIS, LOG_MIN, "mpris radio mode %i", mode);
+    if (isFM)
+	handleDABButton();
+    else
+	handleFMButton();
+    displayRadioMode();
+}
+
+void RadioInterface::displayRadioMode() {
+     if (isFM)
+	player.setLoopStatus(Mpris::None);
+     else
+	player.setLoopStatus(Mpris::Playlist);
+}
+
+void RadioInterface::mprisSeekMode(bool mode) {
+    log(LOG_MPRIS, LOG_MIN, "mpris seek mode %i", mode);
+    skipPresetMode=mode;
+    player.setShuffle(skipPresetMode);
 }
 #endif
