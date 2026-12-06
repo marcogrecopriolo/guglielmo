@@ -63,7 +63,7 @@ The preset controls are at the bottom of the right widget.
 The central selector is used to choose the next preset.
 
 Provided that there's a DAB service selected, or in FM mode, M+ adds the current service or frequency
-to the presets, whileM- removes the current station from the presets, if it had been previously added.
+to the presets, while M- removes the current station from the presets, if it had been previously added.
 
 ### Left widget
 
@@ -190,6 +190,21 @@ The Repeat Button is used to switch between DAB and FM modes.
 
 Lacking playlists, I don't have a good way to switch DAB channels via an MPRIS controller.
 
+## Controlling remotely
+
+This is mostly done through MPRIS enabled interfaces, such as KDE Connect.
+
+I have built a simple flirc based remote control listener named [flirc2mpris](https://github.com/marcogrecopriolo/flirc2mpris)
+which covers all of the available remote control functions for guglielmo and other players.
+
+One of the annoying things of the MPRIS specifications is that they provide no good way to start media players:
+what good is it to be able to control them if they are not around?
+
+You can easily get past this limitation by adding startup commands to tools like KDE Connect, or assigning specific
+remote control buttons to startup commands, so that they get executed by flirc2mpris.
+
+As an alternative, I have built a simple http based remote [launcher](https://github.com/marcogrecopriolo/launcher).
+
 ## Debugging
 
 Two options you can use to produce diagnostic output: -v and -d <component mask>.
@@ -210,7 +225,8 @@ The reason for this is that more often than not supporting individual devices is
 copying a shared library: as an example, SDRplay V3 uses a daemon to manage device connections to individual
 processes, while RtlSdr installation on windows requires replacing the existing drivers using Zadig.
 
-On Linux, even where a shared library suffices, you may still have to add new Udev rules to manage device permissions properly.
+On Linux, even where a shared library suffices, you may still have to add new Udev rules to manage device
+permissions properly.
 
 This is best handled the way your favourite distro intended: the appropriate package.
 
